@@ -1,0 +1,14 @@
+{
+  "model": "scikit-learn TF-IDF + Logistic Regression",
+  "train_seconds": 3.4400895992293954,
+  "val_accuracy": 0.9540306462358428,
+  "val_macro_f1": 0.953979805893745,
+  "val_priority_accuracy": 0.9786808794137242,
+  "val_fraud_recall": 0.9765625,
+  "val_ms_per_message": 0.026192405024701004,
+  "test_accuracy": 0.9542207792207792,
+  "test_macro_f1": 0.9521415530986759,
+  "test_priority_accuracy": 0.9733766233766233,
+  "test_fraud_recall": 0.9178571428571428,
+  "test_ms_per_message": 0.025367402689313735
+}
