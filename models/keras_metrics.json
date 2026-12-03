@@ -1,0 +1,15 @@
+{
+  "model": "TensorFlow Keras Embedding + BiLSTM",
+  "train_seconds": 59.47853839956224,
+  "epochs_run": 8,
+  "val_accuracy": 0.9340439706862091,
+  "val_macro_f1": 0.9276618262523045,
+  "val_priority_accuracy": 0.9613590939373751,
+  "val_fraud_recall": 0.9609375,
+  "val_ms_per_message": 0.49635223227786984,
+  "test_accuracy": 0.9428571428571428,
+  "test_macro_f1": 0.9398040006097986,
+  "test_priority_accuracy": 0.9659090909090909,
+  "test_fraud_recall": 0.9464285714285714,
+  "test_ms_per_message": 0.1793499676172029
+}
