@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/
+models/*.h5
+models/*.pt
+models/*.pkl
+.env
+.DS_Store
