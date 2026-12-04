@@ -1,0 +1,17 @@
+{
+  "model": "PyTorch DistilBERT fine tuned",
+  "trained_on_device": "Tesla T4",
+  "train_seconds": 117.86614469000003,
+  "epochs_run": 3,
+  "best_epoch": 3,
+  "val_accuracy": 0.966688874083944,
+  "val_macro_f1": 0.9650517562773584,
+  "val_priority_accuracy": 0.9806795469686875,
+  "val_fraud_recall": 0.9609375,
+  "val_ms_per_message": 1.5977102418387972,
+  "test_accuracy": 0.9662337662337662,
+  "test_macro_f1": 0.9636611935550724,
+  "test_priority_accuracy": 0.9831168831168832,
+  "test_fraud_recall": 0.9464285714285714,
+  "test_ms_per_message": 1.1869907834415423
+}
