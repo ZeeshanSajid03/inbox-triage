@@ -1,0 +1,15 @@
+{
+  "key": "keras",
+  "label": "Keras BiLSTM",
+  "test_accuracy": 0.9428571428571428,
+  "test_macro_f1": 0.9398040006097986,
+  "test_priority_accuracy": 0.9659090909090909,
+  "test_fraud_recall": 0.9464285714285714,
+  "test_ms_per_message": 1.2975644480509612,
+  "fraud_precision": 0.8803986710963455,
+  "accuracy_range_low": 0.9344155844155844,
+  "accuracy_range_high": 0.9506493506493506,
+  "single_median_ms": 239.40559988841414,
+  "single_p95_ms": 254.0269250050187,
+  "model_size_mb": 8.672235
+}

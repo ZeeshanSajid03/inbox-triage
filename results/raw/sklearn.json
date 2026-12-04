@@ -1,0 +1,15 @@
+{
+  "key": "sklearn",
+  "label": "scikit-learn",
+  "test_accuracy": 0.9542207792207792,
+  "test_macro_f1": 0.9521415530986759,
+  "test_priority_accuracy": 0.9733766233766233,
+  "test_fraud_recall": 0.9178571428571428,
+  "test_ms_per_message": 0.014920422033249557,
+  "fraud_precision": 0.9379562043795621,
+  "accuracy_range_low": 0.9464285714285714,
+  "accuracy_range_high": 0.9613717532467532,
+  "single_median_ms": 0.6548496894538403,
+  "single_p95_ms": 1.1031343135982745,
+  "model_size_mb": 1.553612
+}

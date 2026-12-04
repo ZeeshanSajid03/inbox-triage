@@ -1,0 +1,15 @@
+{
+  "key": "pytorch",
+  "label": "PyTorch DistilBERT",
+  "test_accuracy": 0.9662337662337662,
+  "test_macro_f1": 0.9636611935550724,
+  "test_priority_accuracy": 0.9831168831168832,
+  "test_fraud_recall": 0.9464285714285714,
+  "test_ms_per_message": 22.480024090762456,
+  "fraud_precision": 0.9566787003610109,
+  "accuracy_range_low": 0.9597321428571429,
+  "accuracy_range_high": 0.9724025974025974,
+  "single_median_ms": 23.346849717199802,
+  "single_p95_ms": 30.95809533260761,
+  "model_size_mb": 268.557822
+}
