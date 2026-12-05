@@ -1,0 +1,15 @@
+name: inbox-triage
+
+services:
+  api:
+    build: .
+    image: inbox-triage-api:1.0
+    container_name: triage-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - TRIAGE_MODEL=${TRIAGE_MODEL:-pytorch}
+      - CONFIDENCE_THRESHOLD=${CONFIDENCE_THRESHOLD:-0.60}
+    volumes:
+      - ./models:/app/models:ro
