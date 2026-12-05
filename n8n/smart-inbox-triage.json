@@ -1,0 +1,420 @@
+{
+  "name": "Smart Inbox Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triage",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aa161ae5-d0d3-4b0d-8d74-76396deab3c6",
+      "name": "Webhook",
+      "webhookId": "ad72ec76-5843-4822-bd83-968102f8afb0"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/predict",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.body.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a7db7e07-4587-417e-afbb-80305c9a804a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Original message details come from the Webhook node.\n// The prediction comes from the HTTP Request node (this node's input).\nconst incoming = $('Webhook').item.json.body || {};\nconst result = $json;\n\n// Routing rules:\n// 1. High priority always raises an urgent alert, even if the model is unsure.\n// 2. Otherwise, a low confidence prediction goes to a human for review.\n// 3. Everything else is only logged.\nlet route = 'log_only';\nif (result.priority === 'high') {\n  route = 'urgent_alert';\n} else if (result.needs_review) {\n  route = 'manual_review';\n}\n\nreturn {\n  json: {\n    received_at: new Date().toISOString(),\n    sender: incoming.sender || 'unknown',\n    subject: incoming.subject || '',\n    text: result.text,\n    category: result.category,\n    priority: result.priority,\n    confidence: result.confidence,\n    needs_review: result.needs_review,\n    route: route,\n    model: result.model,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "b0c3fc1f-66c0-412c-843b-2f25c70cc5e5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "urgent_alert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6f52aefa-59ac-4264-b1a6-58cf294e9e05"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Urgent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "15fbf51e-f21c-40e3-856a-847731673f48",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "manual_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5af5a42a-fbfb-49fd-8461-2a238409087b",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "log_only",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Log"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3ada0c03-ceb8-4c0e-86ff-b32449759d9f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        896,
+        208
+      ],
+      "id": "b8e1a123-5e86-4985-8b80-1aceba87f15a",
+      "name": "Log only"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🚨 **URGENT: {{ $json.category }}**\nPriority: {{ $json.priority }} | Confidence: {{ Math.round($json.confidence * 100) }}%\nFrom: {{ $json.sender }}\nSubject: {{ $json.subject }}\n> {{ $json.text.slice(0, 1500) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -144
+      ],
+      "id": "e61cbab6-7ecb-4dc1-be64-6dc671ed1cda",
+      "name": "Urgent alert (Discord)",
+      "webhookId": "214c1639-bad2-4036-b3ff-6526fa50d984",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "9CQ8lrppGSqlNYcR",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🔎 **REVIEW NEEDED: the model is not sure**\nBest guess: {{ $json.category }} ({{ Math.round($json.confidence * 100) }}% confidence)\nFrom: {{ $json.sender }}\nSubject: {{ $json.subject }}\n> {{ $json.text.slice(0, 1500) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        896,
+        16
+      ],
+      "id": "c9a516ae-ff81-48cc-9d2c-b783515c6b8c",
+      "name": "Manual review (Discord)",
+      "webhookId": "e738ffd3-5712-411f-abb1-1816038f6624",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "9CQ8lrppGSqlNYcR",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11Q4jTf7-qBnVZcSFs_YQvH0GdYwtY9GsZe95j3CWuV8",
+          "mode": "list",
+          "cachedResultName": "Inbox Triage Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Q4jTf7-qBnVZcSFs_YQvH0GdYwtY9GsZe95j3CWuV8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11Q4jTf7-qBnVZcSFs_YQvH0GdYwtY9GsZe95j3CWuV8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "needs_review",
+              "displayName": "needs_review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "route",
+              "displayName": "route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        240
+      ],
+      "id": "d19ffa2a-08f7-4a90-9f01-21bee613a558",
+      "name": "Log to Google Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QWUiCRLvWdzLEw2D",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Urgent alert (Discord)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Manual review (Discord)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "30b6dece-da38-413c-bea1-2e4cbac417f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4dfceee257f6c0bfd92665d9dba48c79e53677b08cae5d69c1f3a533be08518f"
+  },
+  "nodeGroups": [],
+  "id": "869Qzd8YPiiTilwl",
+  "tags": []
+}
