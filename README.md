@@ -28,7 +28,7 @@ flowchart LR
     B --> I["Google Sheets log (every message)"]
 ```
 
-![n8n workflow](docs/n8n-workflow.png)
+![n8n workflow](docs/n8n-workflow.PNG)
 
 ### Routing rules
 
@@ -87,8 +87,8 @@ All scores are on the official Banking77 test set (3,080 messages), used only fo
 
 ## Alerts and logging
 
-![Discord alerts](docs/discord-alert.png)
-![Google Sheets log](docs/google-sheet-log.png)
+![Discord alerts](docs/discord-alert.PNG)
+![Google Sheets log](docs/google-sheet-log.PNG)
 
 ## Quick start
 
